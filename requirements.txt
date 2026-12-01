@@ -1,0 +1,20 @@
+# Ядро детекции
+numpy
+opencv-python
+pandas
+ultralytics
+pytesseract
+rapidocr
+onnxruntime
+
+# Сайт и админ-панель
+flask
+flask-login
+flask-wtf
+python-dotenv
+openpyxl
+python-docx
+
+# Разработка и тесты
+pytest
+ruff

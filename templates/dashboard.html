@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}Реестр нарушений — EcoDrive Control{% endblock %}
+{% block nav %}
+<li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}">Сайт</a></li>
+{% endblock %}
+
+{% block content %}
+{% set has_filter = filters.number or filters.date or filters.time %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">Реестр нарушений</h1>
+            <div class="text-soft small">Панель поиска и выгрузки зафиксированных эко-нарушений</div>
+        </div>
+        <div class="dropdown">
+            <button class="btn btn-eco dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                📥 Выгрузить отчет
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" href="{{ url_for('export_excel', **filters) }}">📊 Скачать Excel (.xlsx)</a></li>
+                <li><a class="dropdown-item" href="{{ url_for('export_word', **filters) }}">📄 Скачать Word (.docx)</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="{{ url_for('export_csv', **filters) }}">⚙️ Скачать CSV (.csv)</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Статистика -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3"><div class="glass stat-card"><div class="value">{{ stats.total }}</div><div class="label">Всего нарушений</div></div></div>
+        <div class="col-6 col-lg-3"><div class="glass stat-card"><div class="value text-eco">{{ stats.recognized }}</div><div class="label">Номер распознан</div></div></div>
+        <div class="col-6 col-lg-3"><div class="glass stat-card"><div class="value">{{ stats.unknown }}</div><div class="label">Номер не прочитан</div></div></div>
+        <div class="col-6 col-lg-3"><div class="glass stat-card"><div class="value">{{ stats.by_day|length }}</div><div class="label">Дней с фиксациями</div></div></div>
+    </div>
+
+    {% if stats.by_day %}
+    <div class="glass p-3 p-md-4 mb-4">
+        <h2 class="h6 fw-semibold mb-3">Нарушения по дням</h2>
+        <div style="position: relative; height: 240px;">
+            <canvas id="byDayChart" aria-label="Количество нарушений по дням" role="img"></canvas>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Фильтры -->
+    <div class="glass p-3 p-md-4 mb-4">
+        <form method="GET" action="{{ url_for('dashboard') }}" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label fw-semibold" for="fNumber">Поиск по госномеру</label>
+                <input type="text" id="fNumber" name="number" class="form-control" placeholder="Например: 777AAA02" value="{{ search_number }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold" for="fDate">Фильтр по дате</label>
+                <input type="text" id="fDate" name="date" class="form-control" placeholder="ДД.ММ.ГГГГ (напр: 15.08.2026)" value="{{ search_date }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold" for="fTime">Фильтр по времени</label>
+                <input type="text" id="fTime" name="time" class="form-control" placeholder="ЧЧ:ММ (напр: 14:30)" value="{{ search_time }}">
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-eco w-100">Найти</button>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary" title="Сбросить фильтры">Сброс</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Таблица результатов -->
+    <div class="glass overflow-hidden">
+        <div class="d-flex justify-content-between align-items-center px-3 px-md-4 py-3 border-bottom" style="border-color: var(--border) !important;">
+            <span class="fw-semibold">{% if has_filter %}Найдено{% else %}Записей{% endif %}: {{ total }}</span>
+            {% if pages > 1 %}<span class="text-soft small">Страница {{ page }} из {{ pages }}</span>{% endif %}
+        </div>
+        <div class="table-responsive">
+            <table class="table table-eco table-hover align-middle">
+                <thead>
+                <tr><th class="ps-3 ps-md-4">ID</th><th>Гос. номер</th><th>Дата и время фиксации</th><th>Детали нарушения</th></tr>
+                </thead>
+                <tbody>
+                {% for item in violations %}
+                <tr>
+                    <td class="ps-3 ps-md-4 text-soft">#{{ item.id }}</td>
+                    <td><span class="plate-badge {% if item.number == 'UNKNOWN' %}unknown{% endif %}">{{ 'не прочитан' if item.number == 'UNKNOWN' else item.number }}</span></td>
+                    <td class="text-nowrap">{{ item.time }}</td>
+                    <td>{{ item.violation }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4" class="text-center py-5 text-soft">Записи не найдены или база пуста</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% if pages > 1 %}
+    <nav class="mt-4" aria-label="Страницы">
+        <ul class="pagination justify-content-center flex-wrap">
+            <li class="page-item {% if page <= 1 %}disabled{% endif %}">
+                <a class="page-link" href="{{ url_for('dashboard', page=page - 1, **filters) }}">«</a>
+            </li>
+            {% for p in range(1, pages + 1) %}
+                {% if p == 1 or p == pages or (p >= page - 2 and p <= page + 2) %}
+                <li class="page-item {% if p == page %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('dashboard', page=p, **filters) }}">{{ p }}</a>
+                </li>
+                {% elif p == page - 3 or p == page + 3 %}
+                <li class="page-item disabled"><span class="page-link">…</span></li>
+                {% endif %}
+            {% endfor %}
+            <li class="page-item {% if page >= pages %}disabled{% endif %}">
+                <a class="page-link" href="{{ url_for('dashboard', page=page + 1, **filters) }}">»</a>
+            </li>
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if stats.by_day %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+    (function () {
+        const data = {{ stats.by_day|tojson }};
+        const canvas = document.getElementById('byDayChart');
+        if (!window.Chart || !canvas) return;  // нет интернета — график просто не показывается
+        new Chart(canvas, {
+            type: 'bar',
+            data: {
+                labels: data.map(d => d.day),
+                datasets: [{
+                    label: 'Нарушений',
+                    data: data.map(d => d.count),
+                    backgroundColor: '#00e676',
+                    hoverBackgroundColor: '#69f0ae',
+                    borderRadius: {topLeft: 4, topRight: 4},
+                    borderSkipped: 'bottom',
+                    maxBarThickness: 36
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {display: false},
+                    tooltip: {
+                        displayColors: false,
+                        callbacks: {label: ctx => `Нарушений: ${ctx.parsed.y}`}
+                    }
+                },
+                scales: {
+                    x: {grid: {display: false}, ticks: {color: '#94a3b8'}},
+                    y: {beginAtZero: true, ticks: {precision: 0, color: '#94a3b8'}, grid: {color: 'rgba(255,255,255,0.06)'}, border: {display: false}}
+                }
+            }
+        });
+    })();
+</script>
+{% endif %}
+{% endblock %}

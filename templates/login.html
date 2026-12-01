@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Вход — EcoDrive Control{% endblock %}
+{% block nav %}
+<li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}">На сайт</a></li>
+{% endblock %}
+
+{% block content %}
+<div class="container d-flex justify-content-center py-5">
+    <div class="glass p-4 p-md-5 w-100" style="max-width: 400px;">
+        <h1 class="h4 fw-bold text-center mb-1">EcoDrive Control</h1>
+        <p class="text-soft text-center small mb-4">Панель конфиденциального доступа</p>
+
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="mb-3">
+                <label class="form-label" for="username">Логин</label>
+                <input type="text" id="username" name="username" class="form-control" required autofocus
+                       autocomplete="username" placeholder="admin">
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="password">Пароль</label>
+                <input type="password" id="password" name="password" class="form-control" required
+                       autocomplete="current-password" placeholder="••••••••">
+            </div>
+            <div class="form-check mb-4">
+                <input class="form-check-input" type="checkbox" id="remember" name="remember" value="1">
+                <label class="form-check-label small" for="remember">Запомнить меня</label>
+            </div>
+            <button type="submit" class="btn btn-eco w-100">Войти</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,306 @@
+{% extends "base.html" %}
+{% block title %}EcoDrive Control — интеллектуальный контроль выбросов{% endblock %}
+
+{% block content %}
+{% set wa = "https://wa.me/77019185166?text=" %}
+
+<!-- Главный экран -->
+<section id="home" class="hero text-center">
+    <div class="container">
+        <span class="badge badge-eco rounded-pill px-3 py-2 mb-4">ИИ-мониторинг транспорта · запуск 2026</span>
+        <h1 class="mb-3">EcoDrive Control</h1>
+        <h2 class="h4 text-eco fw-semibold mb-3">Интеллектуальный контроль выбросов</h2>
+        <p class="lead text-soft mx-auto mb-4" style="max-width: 640px;">
+            Экологическая система мониторинга транспорта для снижения загрязнения воздуха
+            и улучшения качества жизни в городах.
+        </p>
+        <div class="d-flex flex-wrap gap-3 justify-content-center">
+            <a href="#upload-section" class="btn btn-eco btn-lg rounded-pill px-4">Загрузить видео нарушения</a>
+            <a href="#check" class="btn btn-outline-light btn-lg rounded-pill px-4">Проверить свой авто</a>
+        </div>
+        <div class="row g-3 mt-5 justify-content-center">
+            <div class="col-6 col-md-3"><div class="glass p-3"><div class="fs-4 fw-bold text-eco">YOLOv8</div><div class="small text-soft">детекция транспорта</div></div></div>
+            <div class="col-6 col-md-3"><div class="glass p-3"><div class="fs-4 fw-bold text-eco">MOG2 + HSV</div><div class="small text-soft">распознавание дыма</div></div></div>
+            <div class="col-6 col-md-3"><div class="glass p-3"><div class="fs-4 fw-bold text-eco">OCR</div><div class="small text-soft">чтение госномера</div></div></div>
+        </div>
+    </div>
+</section>
+
+<!-- Народный контроль (Загрузка видео) -->
+<section id="upload-section" class="section">
+    <div class="container" style="max-width: 760px;">
+        <div class="glass p-4 p-md-5">
+            <h2 class="section-title text-center text-eco mb-2">Народный контроль</h2>
+            <p class="text-center text-soft mb-4">
+                Загрузите видео с регистратора. ИИ автоматически проанализирует ролик, распознает номер
+                нарушителя и внесет запись в защищенную базу данных.
+            </p>
+
+            <form id="uploadForm" novalidate>
+                <label class="dropzone d-block mb-3" id="dropzone" for="videoFile">
+                    <div class="fs-1 mb-2">🎥</div>
+                    <div class="fw-semibold" id="dropText">Перетащите видео сюда или нажмите, чтобы выбрать</div>
+                    <div class="small text-soft mt-1">Форматы: {{ allowed_ext|join(', ') }} · до {{ max_upload_mb }} МБ</div>
+                    <input type="file" id="videoFile" name="video" accept="video/*,{% for e in allowed_ext %}.{{ e }}{% if not loop.last %},{% endif %}{% endfor %}">
+                </label>
+                <button type="submit" id="uploadBtn" class="btn btn-eco btn-lg w-100 rounded-pill">Обработать видео через ИИ</button>
+            </form>
+
+            <div id="uploadProgress" class="mt-4 d-none">
+                <div class="d-flex justify-content-between small mb-1">
+                    <span id="progressLabel">Загрузка...</span><span id="progressValue">0%</span>
+                </div>
+                <div class="progress" role="progressbar" aria-label="Прогресс анализа">
+                    <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+                </div>
+            </div>
+            <div id="uploadResult" class="mt-3" aria-live="polite"></div>
+        </div>
+    </div>
+</section>
+
+<!-- Проверка авто (каждый владелец ищет только свой номер) -->
+<section id="check" class="section">
+    <div class="container" style="max-width: 760px;">
+        <div class="glass p-4 p-md-5 text-center">
+            <h2 class="section-title text-eco mb-2">Проверить статус автомобиля</h2>
+            <p class="text-soft">Введите государственный номер своего автомобиля, чтобы проверить наличие уведомлений о превышении выбросов.</p>
+            <form id="checkForm" class="d-flex flex-column flex-sm-row gap-3 mt-4">
+                <input type="text" id="carInput" class="form-control form-control-lg plate-input" placeholder="A123BC01"
+                       maxlength="15" autocomplete="off" aria-label="Госномер">
+                <button class="btn btn-eco btn-lg px-4" type="submit">Проверить</button>
+            </form>
+            <div id="searchResult" class="mt-4 text-start" aria-live="polite"></div>
+        </div>
+    </div>
+</section>
+
+<!-- Как работает -->
+<section id="how-it-works" class="section">
+    <div class="container">
+        <h2 class="section-title text-center mb-5">Как работает система</h2>
+        <div class="row g-3">
+            {% for step in [
+                'Гражданин загружает видео с регистратора',
+                'ИИ анализирует кадры и фиксирует дым',
+                'Нейросеть считывает госномер (OCR)',
+                'Данные скрыто сохраняются в локальную базу',
+                'Водитель проверяет свой авто по номеру',
+                'Бесплатная диагностика на СТО-партнере'] %}
+            <div class="col-md-6 col-lg-4">
+                <div class="step"><div class="step-num">{{ loop.index }}</div><div class="fw-medium">{{ step }}</div></div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- СТО -->
+<section id="sto" class="section">
+    <div class="container">
+        <h2 class="section-title text-center mb-2">Партнёрские СТО</h2>
+        <p class="text-center text-soft mb-5">Пройдите бесплатную экологическую диагностику в сертифицированных сервисных центрах.</p>
+        <div class="row g-4">
+            {% for name, hours in [('AutoPapa', 'Алматы • Ежедневно 09:00-20:00'),
+                                   ('Real Service', 'Алматы • Пн-Сб 09:00-19:00'),
+                                   ('Алем сервис', 'Алматы • Пн-Сб 09:00-18:00')] %}
+            <div class="col-md-4">
+                <div class="glass mini-card text-center">
+                    <h3>{{ name }}</h3>
+                    <p class="small text-soft mb-4">{{ hours }}</p>
+                    <a href="{{ wa }}{{ ('Здравствуйте! Хочу записаться на диагностику в ' ~ name)|urlencode }}"
+                       target="_blank" rel="noopener" class="btn btn-eco w-100 rounded-pill">Записаться</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Сотрудничество -->
+<section id="partners" class="section">
+    <div class="container" style="max-width: 960px;">
+        <h2 class="section-title text-center mb-5">Сотрудничество с EcoDrive Control</h2>
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="glass mini-card">
+                    <h3>Для СТО</h3>
+                    <p class="small text-soft">Получайте поток клиентов, направленных системой экологического мониторинга.</p>
+                    <ul class="check-list small mb-4">
+                        <li>Бесплатное подключение</li><li>Онлайн-запись</li><li>Рост доверия клиентов</li>
+                    </ul>
+                    <a href="{{ wa }}{{ 'Здравствуйте! Хочу подключить свое СТО к EcoDrive Control'|urlencode }}"
+                       target="_blank" rel="noopener" class="btn btn-eco w-100 rounded-pill">Подключиться</a>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="glass mini-card">
+                    <h3>Для госструктур</h3>
+                    <p class="small text-soft">Инструмент контроля экологической ситуации в городе.</p>
+                    <ul class="check-list small mb-4">
+                        <li>Аналитика по выбросам</li><li>Статистика по регионам</li><li>Интеграция с камерами</li>
+                    </ul>
+                    <a href="{{ wa }}{{ 'Здравствуйте! Интересует сотрудничество для госструктур'|urlencode }}"
+                       target="_blank" rel="noopener" class="btn btn-eco w-100 rounded-pill">Связаться</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Регистрация / Заявка -->
+<section id="register" class="section">
+    <div class="container" style="max-width: 600px;">
+        <div class="glass p-4 p-md-5">
+            <h2 class="section-title text-center mb-4">Регистрация / Заявка</h2>
+            <form id="registerForm">
+                <div class="mb-3"><input type="text" id="regName" class="form-control form-control-lg" placeholder="Ваше имя" required></div>
+                <div class="mb-3"><input type="tel" id="regPhone" class="form-control form-control-lg" placeholder="Телефон" required></div>
+                <div class="mb-4"><input type="text" id="regCar" class="form-control form-control-lg" placeholder="Госномер автомобиля" required></div>
+                <button type="submit" class="btn btn-eco btn-lg w-100 rounded-pill">Отправить в WhatsApp</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<a href="#register" class="btn btn-eco floating-btn">💬 Регистрация</a>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const WA_URL = 'https://wa.me/77019185166?text=';
+    const $ = (id) => document.getElementById(id);
+
+    function showMessage(target, type, title, body) {
+        target.innerHTML = `<div class="alert alert-${type} mb-0">` +
+            (title ? `<h5 class="alert-heading">${escapeHtml(title)}</h5>` : '') + body + '</div>';
+    }
+
+    // ---------- Загрузка видео ----------
+    const fileInput = $('videoFile'), dropzone = $('dropzone');
+
+    function updateFileName() {
+        $('dropText').textContent = fileInput.files.length
+            ? `Выбран файл: ${fileInput.files[0].name}`
+            : 'Перетащите видео сюда или нажмите, чтобы выбрать';
+    }
+    fileInput.addEventListener('change', updateFileName);
+    ['dragenter', 'dragover'].forEach(ev => dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.add('dragover'); }));
+    ['dragleave', 'drop'].forEach(ev => dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.remove('dragover'); }));
+    dropzone.addEventListener('drop', e => { if (e.dataTransfer.files.length) { fileInput.files = e.dataTransfer.files; updateFileName(); } });
+
+    function setProgress(label, pct) {
+        $('uploadProgress').classList.remove('d-none');
+        $('progressLabel').textContent = label;
+        $('progressValue').textContent = `${Math.round(pct)}%`;
+        $('progressBar').style.width = `${pct}%`;
+    }
+
+    function uploadWithProgress(formData) {
+        // XMLHttpRequest — чтобы показывать прогресс загрузки файла
+        return new Promise((resolve, reject) => {
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', '/upload_video');
+            xhr.setRequestHeader('X-CSRFToken', CSRF_TOKEN);
+            xhr.upload.onprogress = e => { if (e.lengthComputable) setProgress('Загрузка видео на сервер...', e.loaded * 100 / e.total); };
+            xhr.onload = () => { try { resolve(JSON.parse(xhr.responseText)); } catch { reject(new Error('bad response')); } };
+            xhr.onerror = () => reject(new Error('network'));
+            xhr.send(formData);
+        });
+    }
+
+    async function pollJob(jobId) {
+        while (true) {
+            const res = await fetch(`/api/jobs/${jobId}`);
+            const job = await res.json();
+            if (!job.success) throw new Error(job.error || 'Задача не найдена');
+            if (job.status === 'queued') setProgress('В очереди на анализ...', 0);
+            if (job.status === 'running') setProgress('Нейросеть анализирует видео...', job.progress);
+            if (job.status === 'done' || job.status === 'error') return job;
+            await new Promise(r => setTimeout(r, 1500));
+        }
+    }
+
+    $('uploadForm').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const resultDiv = $('uploadResult'), btn = $('uploadBtn');
+        if (!fileInput.files.length) {
+            showMessage(resultDiv, 'warning', '', 'Выберите видеофайл.');
+            return;
+        }
+        const formData = new FormData();
+        formData.append('video', fileInput.files[0]);
+
+        btn.disabled = true;
+        btn.textContent = 'ИИ обрабатывает видео... (подождите)';
+        resultDiv.innerHTML = '';
+        try {
+            const data = await uploadWithProgress(formData);
+            if (!data.success) throw new Error(data.error || 'Не удалось загрузить видео');
+            const job = await pollJob(data.job_id);
+            if (job.status === 'done') {
+                setProgress('Готово', 100);
+                const found = job.violations > 0
+                    ? `Зафиксировано нарушений: <b>${job.violations}</b>. Записи внесены в базу данных.`
+                    : 'Дымящих автомобилей на видео не обнаружено.';
+                showMessage(resultDiv, 'success', 'Видео успешно обработано!', found);
+                fileInput.value = '';
+                updateFileName();
+            } else {
+                throw new Error(job.error || 'Ошибка анализа');
+            }
+        } catch (err) {
+            $('uploadProgress').classList.add('d-none');
+            const msg = err.message === 'network' ? 'Ошибка соединения с сервером.' : escapeHtml(err.message);
+            showMessage(resultDiv, 'danger', '', `Ошибка: ${msg}`);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Обработать видео через ИИ';
+        }
+    });
+
+    // ---------- Проверка номера ----------
+    $('checkForm').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const number = $('carInput').value.trim();
+        const resultDiv = $('searchResult');
+        if (!number) {
+            showMessage(resultDiv, 'warning', '', 'Пожалуйста, введите госномер.');
+            return;
+        }
+        resultDiv.innerHTML = '<div class="text-center text-soft py-3">Поиск в базе данных...</div>';
+        try {
+            const response = await fetch('/check', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN},
+                body: JSON.stringify({number})
+            });
+            const data = await response.json();
+            const plate = escapeHtml(data.number || number.toUpperCase());
+            if (data.found) {
+                const wa = WA_URL + encodeURIComponent(`Здравствуйте! У моей машины (${data.number}) обнаружено нарушение. Хочу записаться на диагностику.`);
+                showMessage(resultDiv, 'danger', 'Внимание: зафиксировано нарушение',
+                    `<div><strong>Номер авто:</strong> ${plate}</div>
+                     <div><strong>Время фиксации:</strong> ${escapeHtml(data.time)}</div>
+                     <div class="mt-2">${escapeHtml(data.violation)}</div>
+                     <a href="${wa}" target="_blank" rel="noopener" class="btn btn-eco mt-3">Записаться через WhatsApp</a>`);
+            } else if (data.error) {
+                showMessage(resultDiv, 'danger', '', escapeHtml(data.error));
+            } else {
+                showMessage(resultDiv, 'success', 'Проверка пройдена',
+                    `Нарушений для номера <strong>${plate}</strong> не зафиксировано в системе.`);
+            }
+        } catch {
+            showMessage(resultDiv, 'danger', '', 'Ошибка сервера. Убедитесь, что app.py запущен.');
+        }
+    });
+
+    // ---------- Заявка в WhatsApp ----------
+    $('registerForm').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const text = `Здравствуйте! Меня зовут ${$('regName').value}. Мой телефон: ${$('regPhone').value}. ` +
+                     `Госномер автомобиля: ${$('regCar').value}. Хочу зарегистрироваться в системе EcoDrive Control.`;
+        window.open(WA_URL + encodeURIComponent(text), '_blank', 'noopener');
+    });
+</script>
+{% endblock %}

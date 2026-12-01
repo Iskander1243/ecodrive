@@ -1,0 +1,21 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.pt
+*.db
+*.db.bak
+videos/
+logs/
+.env
+.idea/workspace.xml
+.idea/dataSources*
+.idea/shelf/
+.pytest_cache/
+.ruff_cache/
+
+# Выгрузки и отчёты с госномерами — не публикуются
+ecodrive_violations.csv
+violations_report.txt
+*.csv
+*.xlsx
+*.docx
